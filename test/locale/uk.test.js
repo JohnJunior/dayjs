@@ -2,9 +2,11 @@ import moment from 'moment'
 import MockDate from 'mockdate'
 import dayjs from '../../src'
 import relativeTime from '../../src/plugin/relativeTime'
+import weekOfYear from '../../src/plugin/weekOfYear'
 import '../../src/locale/uk'
 
 dayjs.extend(relativeTime)
+dayjs.extend(weekOfYear)
 
 beforeEach(() => {
   MockDate.set(new Date())
@@ -56,4 +58,21 @@ it('hour', () => {
   expect(result).toEqual(moment(str0).locale('uk').to(str))
   const result2 = dayjs(str).locale('uk').to(str0, true)
   expect(result2).toEqual('година') // different from moment.js
+})
+
+it('Week of year (ISO-8601: weekStart 1, yearStart 4)', () => {
+  // Ukrainian locale follows ISO-8601 week numbering: the first week of the
+  // year is the one containing 4 January (yearStart: 4).
+  const cases = [
+    ['2011-12-26 09:00:00', 52], // Dec 26 2011 should be week 52 of 2011
+    ['2012-01-01 09:00:00', 52], // Jan  1 2012 should be week 52 of 2011
+    ['2012-01-02 09:00:00', 1], // Jan  2 2012 should be week 1
+    ['2012-01-08 09:00:00', 1], // Jan  8 2012 should be week 1
+    ['2012-01-09 09:00:00', 2] // Jan  9 2012 should be week 2
+  ]
+
+  cases.forEach(([date, expected]) => {
+    const d = dayjs(date).locale('uk')
+    expect(d.week()).toBe(expected)
+  })
 })
